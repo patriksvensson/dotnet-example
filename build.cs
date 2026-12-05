@@ -103,15 +103,18 @@ Task("Integration-Test")
 Task("Publish-NuGet")
     .WithCriteria(ctx => BuildSystem.IsRunningOnGitHubActions, "Not running on GitHub Actions")
     .IsDependentOn("Integration-Test")
-    .Does(context =>
+    .Does(async context =>
 {
-    var apiKey = Argument<string?>("nuget-key", null);
-    if (string.IsNullOrWhiteSpace(apiKey))
+    // NuGet trusted publishing, exchanges the GitHub Actions OIDC token for a short-lived API key
+    var userName = EnvironmentVariable("NUGET_USERNAME");
+    if (string.IsNullOrWhiteSpace(userName))
     {
-        throw new CakeException("No NuGet API key was provided.");
+        throw new CakeException("No NuGet user name was provided, set the NUGET_USERNAME environment variable.");
     }
 
-    // Publish to GitHub Packages
+    var apiKey = await BuildSystem.GitHubActions.Commands.NuGetLogin(userName);
+
+    // Publish to NuGet.org
     foreach (var file in context.GetFiles("./.artifacts/*.nupkg"))
     {
         context.Information("Publishing {0}...", file.GetFilename().FullPath);

@@ -21,6 +21,9 @@ jobs:
     name: Publish
     if: "!contains(github.event.head_commit.message, 'skip-ci')"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for NuGet trusted publishing (OIDC)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -37,4 +40,6 @@ jobs:
 
       - name: Publish
         shell: bash
-        run: dotnet build.cs --target="publish" --nuget-key="${{secrets.NUGET_API_KEY}}"
+        run: dotnet build.cs --target="publish"
+        env:
+          NUGET_USERNAME: ${{ secrets.NUGET_USER }}
