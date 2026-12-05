@@ -93,6 +93,6 @@ To ignore an example, add the `ExampleVisible` property in the example's `csproj
 
 ```xml
 <PropertyGroup>
-  <ExampleVisible>false</ExampleTitle>
+  <ExampleVisible>false</ExampleVisible>
 </PropertyGroup>
 ```

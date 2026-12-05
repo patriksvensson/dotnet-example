@@ -27,7 +27,7 @@ public class ExampleRunner
         var arguments = "run";
         if (remaining.Raw.Count > 0)
         {
-            arguments += $"--no-build --no-restore -- {string.Join(" ", remaining.Raw)}";
+            arguments += $" --no-build --no-restore -- {string.Join(" ", remaining.Raw)}";
         }
 
         // Run the example using "dotnet run"

@@ -1,4 +1,4 @@
-#:sdk Cake.Sdk@6.0.0
+#:sdk Cake.Sdk@7.0.0
 
 var target = Argument("target", "Default");
 var configuration = Argument("configuration", "Release");
@@ -46,9 +46,8 @@ Task("Integration-Test")
                     .FullPath.Substring("dotnet-example.".Length)
             is { } packageVersion
                 ? new[] {
-                    (SdkVersion: "8.0.100", PackageVersion:packageVersion),
-                    (SdkVersion: "9.0.100", PackageVersion:packageVersion),
                     (SdkVersion: "10.0.100", PackageVersion:packageVersion),
+                    (SdkVersion: "11.0.100", PackageVersion:packageVersion),
                 }
                 : throw new CakeException("No package version found."),
         static (test, context) =>
@@ -82,31 +81,21 @@ Task("Integration-Test")
             WorkingDirectory = integrationTestPath
         });
 
-    context.DotNetTool(
-        "tool", new DotNetToolSettings
+    context.DotNetToolInstall(
+        "dotnet-example",
+        new DotNetToolInstallSettings
         {
-            ArgumentCustomization = args => args
-                .Append("install")
-                .Append("dotnet-example")
-                .AppendSwitchQuoted(
-                    test.SdkVersion switch
-                    {
-                        "8.0.100" => "--add-source",
-                        _ => "--source",
-                    },
-                    artifactsPath.FullPath)
-                .AppendSwitchQuoted("--version", test.PackageVersion),
+            InstallationScope = DotNetToolInstallationScope.Local,
+            Source = [artifactsPath.FullPath],
+            Version = test.PackageVersion,
             WorkingDirectory = integrationTestPath
         });
 
-    context.DotNetTool(
-        "tool", new DotNetToolSettings
+    context.DotNetToolRun(
+        "dotnet-example",
+        "--list",
+        new DotNetToolRunSettings
         {
-            ArgumentCustomization = args => args
-                .Append("run")
-                .Append("--")
-                .Append("dotnet-example")
-                .Append("--list"),
             WorkingDirectory = integrationTestPath
         });
 });
@@ -114,15 +103,18 @@ Task("Integration-Test")
 Task("Publish-NuGet")
     .WithCriteria(ctx => BuildSystem.IsRunningOnGitHubActions, "Not running on GitHub Actions")
     .IsDependentOn("Integration-Test")
-    .Does(context =>
+    .Does(async context =>
 {
-    var apiKey = Argument<string?>("nuget-key", null);
-    if (string.IsNullOrWhiteSpace(apiKey))
+    // NuGet trusted publishing, exchanges the GitHub Actions OIDC token for a short-lived API key
+    var userName = EnvironmentVariable("NUGET_USERNAME");
+    if (string.IsNullOrWhiteSpace(userName))
     {
-        throw new CakeException("No NuGet API key was provided.");
+        throw new CakeException("No NuGet user name was provided, set the NUGET_USERNAME environment variable.");
     }
 
-    // Publish to GitHub Packages
+    var apiKey = await BuildSystem.GitHubActions.Commands.NuGetLogin(userName);
+
+    // Publish to NuGet.org
     foreach (var file in context.GetFiles("./.artifacts/*.nupkg"))
     {
         context.Information("Publishing {0}...", file.GetFilename().FullPath);

@@ -8,9 +8,6 @@
     <DebugType>embedded</DebugType>
     <MinVerSkip Condition="'$(Configuration)' == 'Debug'">true</MinVerSkip>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);SA1633</NoWarn>
     <SignAssembly>true</SignAssembly>
   </PropertyGroup>
@@ -25,9 +22,8 @@
   </PropertyGroup>
 
   <ItemGroup Label="Package References">
-    <PackageReference Include="MinVer" PrivateAssets="All" Version="6.0.0"/>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0"/>
-    <PackageReference Include="Roslynator.Analyzers" Version="4.12.9">
+    <PackageReference Include="MinVer" PrivateAssets="All" Version="8.0.0"/>
+    <PackageReference Include="Roslynator.Analyzers" Version="5.0.1">
       <PrivateAssets>All</PrivateAssets>
     </PackageReference>
   </ItemGroup>
