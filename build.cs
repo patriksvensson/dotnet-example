@@ -81,25 +81,21 @@ Task("Integration-Test")
             WorkingDirectory = integrationTestPath
         });
 
-    context.DotNetTool(
-        "tool", new DotNetToolSettings
+    context.DotNetToolInstall(
+        "dotnet-example",
+        new DotNetToolInstallSettings
         {
-            ArgumentCustomization = args => args
-                .Append("install")
-                .Append("dotnet-example")
-                .AppendSwitchQuoted("--source", artifactsPath.FullPath)
-                .AppendSwitchQuoted("--version", test.PackageVersion),
+            InstallationScope = DotNetToolInstallationScope.Local,
+            Source = [artifactsPath.FullPath],
+            Version = test.PackageVersion,
             WorkingDirectory = integrationTestPath
         });
 
-    context.DotNetTool(
-        "tool", new DotNetToolSettings
+    context.DotNetToolRun(
+        "dotnet-example",
+        "--list",
+        new DotNetToolRunSettings
         {
-            ArgumentCustomization = args => args
-                .Append("run")
-                .Append("--")
-                .Append("dotnet-example")
-                .Append("--list"),
             WorkingDirectory = integrationTestPath
         });
 });
