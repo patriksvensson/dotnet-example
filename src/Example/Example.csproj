@@ -20,7 +20,12 @@
     <RepositoryUrl>https://github.com/patriksvensson/dotnet-example</RepositoryUrl>
     <PackageProjectUrl>https://github.com/patriksvensson/dotnet-example</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup Label="Package Files">
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="examples\**" />
