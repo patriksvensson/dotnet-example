@@ -1,4 +1,4 @@
-#:sdk Cake.Sdk@6.0.0
+#:sdk Cake.Sdk@7.0.0
 
 var target = Argument("target", "Default");
 var configuration = Argument("configuration", "Release");
@@ -46,9 +46,8 @@ Task("Integration-Test")
                     .FullPath.Substring("dotnet-example.".Length)
             is { } packageVersion
                 ? new[] {
-                    (SdkVersion: "8.0.100", PackageVersion:packageVersion),
-                    (SdkVersion: "9.0.100", PackageVersion:packageVersion),
                     (SdkVersion: "10.0.100", PackageVersion:packageVersion),
+                    (SdkVersion: "11.0.100", PackageVersion:packageVersion),
                 }
                 : throw new CakeException("No package version found."),
         static (test, context) =>
@@ -88,13 +87,7 @@ Task("Integration-Test")
             ArgumentCustomization = args => args
                 .Append("install")
                 .Append("dotnet-example")
-                .AppendSwitchQuoted(
-                    test.SdkVersion switch
-                    {
-                        "8.0.100" => "--add-source",
-                        _ => "--source",
-                    },
-                    artifactsPath.FullPath)
+                .AppendSwitchQuoted("--source", artifactsPath.FullPath)
                 .AppendSwitchQuoted("--version", test.PackageVersion),
             WorkingDirectory = integrationTestPath
         });
